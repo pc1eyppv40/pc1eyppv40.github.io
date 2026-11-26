@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{background:#f5f6f8}</style>
+<script>(function(){function show(m){try{var d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#c62828;color:#fff;padding:10px;font:14px sans-serif;text-align:center';(document.body||document.documentElement).appendChild(d)}d.textContent='حصل خطأ: '+m+' - افتح الرابط من Safari مباشرة'}catch(_){}}
+window.addEventListener('error',function(e){if(e&&e.message&&e.message!=='Script error.')show(String(e.message).slice(0,80))});
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show(String(r&&r.message||r).slice(0,80))})})();</script>
+<title>برنامج كارنيهات الجريدة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كارنيهات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1d4ed8">
+<link href="cairo.css" rel="stylesheet">
+<script>
+window.LJ=function(src){var m=LJ.m||(LJ.m={});return m[src]||(m[src]=new Promise(function(ok,no){var t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=function(){delete m[src];no(new Error('load '+src))};document.head.appendChild(t)}))};
+window.LPDF=function(){return LPDF.p||(LPDF.p=import('./pdf.min.mjs').then(function(m){window.pdfjsLib=m}).catch(function(e){LPDF.p=0;throw e}))};
+</script>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b1f27;--mu:#6b7280;--bd:#d9dde4;--ac:#1d4ed8;--ac2:#fff;--dg:#c62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1e232b;--tx:#e8eaee;--mu:#9aa3b2;--bd:#343b47;--ac:#6b9bff;--ac2:#0b1220;--dg:#ff7b72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1e232b;--tx:#e8eaee;--mu:#9aa3b2;--bd:#343b47;--ac:#6b9bff;--ac2:#0b1220;--dg:#ff7b72;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,Tahoma,sans-serif;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:6px 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:110px}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.p,.tabs button.on{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+button.d{color:var(--dg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+input,select{font:inherit;width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+input[type=checkbox]{width:auto}input[type=color]{padding:2px;height:38px}input[type=range]{padding:0}
+canvas{width:100%;max-width:560px;border:1px solid var(--bd);border-radius:6px;display:block;margin:auto;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fl button{padding:5px 10px}.fl button.on{background:var(--ac);color:var(--ac2)}
+.note{color:var(--mu);font-size:13px;margin:6px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:right;font-size:14px}
+th{color:var(--mu);font-weight:500}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:8px;display:none;z-index:9}
+.hid{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🪪 برنامج إصدار كارنيهات الجريدة</h1>
+<div class="tabs">
+<button id="t1" class="on">١) تصميم الكارنيه</button>
+<button id="t2">٢) إصدار كارنيه</button>
+<button id="t3">٣) السجل و Excel</button>
+</div>
+
+<div id="dlbar" class="card hid" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="dlmsg" style="flex:1"></span><button id="dlretry" class="p">حفظ الملف</button><button id="dlx">إخفاء</button></div>
+
+<section id="s1">
+<div class="card">
+<div class="row">
+<div style="flex:1;min-width:220px"><label style="margin-top:0">وش الكارنيه (PDF أو صورة)</label><input type="file" id="file" accept="application/pdf,image/*"></div>
+<div style="flex:1;min-width:220px"><label style="margin-top:0">ضهر الكارنيه (اختياري)</label><input type="file" id="fileB" accept="application/pdf,image/*"></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="rmB" class="hid">إزالة الضهر</button>
+<button id="lock" class="p">تثبيت التصميم</button>
+<button id="unlock" class="hid">فك التثبيت للتعديل</button>
+</div>
+<p class="note" id="lockNote">ارفع تصميم الكارنيه الفاضي، ثم اسحب كل خانة بالماوس أو بإصبعك لمكانها الصحيح، واضبط الخط واللون، وبعدها اضغط «تثبيت التصميم».</p>
+</div>
+<div class="grid">
+<div class="card"><canvas id="cv1" width="856" height="540"></canvas><canvas id="cvB" class="hid" width="856" height="540" style="margin-top:10px"></canvas></div>
+<div class="card" id="ctl">
+<div class="row fl" id="fl"></div>
+<div id="fc">
+<label><input type="checkbox" id="fOn"> إظهار هذه الخانة على الكارنيه</label>
+<label>حجم الخط</label><input type="range" id="fS" min="2" max="16" step=".2">
+<div class="row"><div style="flex:1"><label>مكان أفقي (يمين ← يسار: 0 إلى 100)</label><input type="range" id="fX" min="0" max="100" step=".1"></div><div style="flex:1"><label>مكان رأسي (فوق ← تحت)</label><input type="range" id="fY" min="0" max="100" step=".1"></div></div>
+<div class="row"><div style="flex:1"><label>اللون</label><input type="color" id="fC"></div>
+<div style="flex:1"><label>المحاذاة</label><select id="fA"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></div></div>
+<label><input type="checkbox" id="fB"> خط عريض</label>
+<label>نص قبل القيمة (اختياري، مثال: الاسم:)</label><input id="fP">
+</div>
+<div id="pc" class="hid">
+<label><input type="checkbox" id="pOn"> إظهار صورة الشخص على الكارنيه</label>
+<div class="row"><div style="flex:1"><label>العرض %</label><input type="range" id="pW" min="5" max="80" step=".5"></div><div style="flex:1"><label>الارتفاع %</label><input type="range" id="pH" min="5" max="95" step=".5"></div></div>
+<div class="row"><div style="flex:1"><label>مكان أفقي</label><input type="range" id="pX" min="0" max="100" step=".1"></div><div style="flex:1"><label>مكان رأسي</label><input type="range" id="pY" min="0" max="100" step=".1"></div></div>
+<label>شكل الإطار</label><select id="pS"><option value="circle">دائرة</option><option value="rect">مستطيل</option></select>
+<p class="note">اسحب إطار الصورة في المعاينة وظبطه فوق الدايرة أو المربع الفاضي في تصميمك.</p>
+</div>
+<hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+<div class="row"><div style="flex:1"><label>عرض الكارنيه في الطباعة (مم)</label><input type="number" id="cw" min="30" max="200" step=".1"></div></div>
+<label><input type="checkbox" id="hindi"> استخدام الأرقام الهندية (٠١٢٣)</label>
+</div>
+</div>
+</section>
+
+<section id="s2" class="hid">
+<div class="grid">
+<div class="card">
+<label>الاسم</label><input id="iName">
+<label>الوظيفة</label><input id="iJob">
+<label>البلد</label><input id="iCountry">
+<label>رقم العضوية</label><input id="iMember">
+<label>صورة صاحب الكارنيه (PDF أو صورة)</label>
+<div class="row"><input type="file" id="iPhoto" accept="application/pdf,image/*" style="flex:1;min-width:180px"><button id="rmPh" class="hid">إزالة الصورة</button></div>
+<div class="row"><div style="flex:1"><label>تاريخ الإصدار</label><input type="date" id="iIssue"></div>
+<div style="flex:1"><label>تاريخ الانتهاء</label><input type="date" id="iExpiry"></div></div>
+<div class="row" style="margin-top:14px">
+<button class="p" id="save">حفظ الكارنيه</button>
+<button id="savePdf">حفظ + PDF للطباعة</button>
+<button id="clr">جديد</button>
+</div>
+<p class="note" id="editNote"></p>
+</div>
+<div class="card"><canvas id="cv2" width="856" height="540"></canvas></div>
+</div>
+</section>
+
+<section id="s3" class="hid">
+<div class="card">
+<div class="row">
+<input id="q" placeholder="بحث بالاسم أو رقم العضوية…" style="flex:1;min-width:180px">
+<button class="p" id="pdfSel">PDF للمحدد</button>
+<button id="pdfAll">PDF للكل</button>
+<label class="btn" style="margin:0;color:var(--tx)"><input type="checkbox" id="wb" checked> مع الضهر</label>
+<select id="pm" style="width:auto"><option value="card">PDF بحجم الكارنيه</option><option value="a4">PDF على A4 (عدة كروت)</option></select>
+<button id="xl">تحميل Excel</button>
+<label class="btn" style="margin:0;color:var(--tx)">استيراد Excel<input type="file" id="xin" accept=".xlsx,.xls,.csv" class="hid"></label>
+<button id="bk">نسخة احتياطية كاملة</button>
+<label class="btn" style="margin:0;color:var(--tx)">استعادة نسخة<input type="file" id="bin" accept=".json,application/json" class="hid"></label>
+</div>
+<p class="note" id="cnt"></p>
+<div class="tw"><table><thead><tr><th><input type="checkbox" id="all"></th><th>م</th><th>الاسم</th><th>الوظيفة</th><th>البلد</th><th>رقم العضوية</th><th>الإصدار</th><th>الانتهاء</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const FK=[['name','الاسم'],['job','الوظيفة'],['country','البلد'],['member','رقم العضوية'],['expiry','تاريخ الانتهاء'],['issue','تاريخ الإصدار']];
+const defL=()=>({ph:{on:true,x:.2,y:.54,w:.28,h:.44,s:'circle'},w:85.6,hindi:false,locked:false,f:Object.fromEntries(FK.map(([k],i)=>[k,{on:k!=='issue',x:.5,y:.3+i*.1,s:.06,c:'#111111',b:true,a:'center',p:''}]))});
+let formPhoto=null,formPhotoImg=null,PI={},tpl=null,tplB=null,imgB=null,L=defL(),R=[],img=null,sel='name',boxes={},editId=null,drag=null;
+const today=()=>new Date().toISOString().slice(0,10);
+const plusYear=()=>{const d=new Date();d.setFullYear(d.getFullYear()+1);return d.toISOString().slice(0,10)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2800)}
+function persist(){try{localStorage.setItem('pc_l',JSON.stringify(L));localStorage.setItem('pc_r',JSON.stringify(R))}catch(e){toast('تعذر الحفظ في المتصفح، نزّل Excel كنسخة احتياطية')}}
+try{const l=JSON.parse(localStorage.getItem('pc_l')||'null');if(l){const d=defL();L={...d,...l,f:{...d.f,...l.f}}}R=JSON.parse(localStorage.getItem('pc_r')||'[]');tpl=localStorage.getItem('pc_t')}catch(e){}
+const hin=s=>L.hindi?String(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(s);
+const fmt=iso=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(iso||'');return m?`${m[3]}/${m[2]}/${m[1]}`:(iso||'')};
+function val(r,k){if(k==='expiry'||k==='issue')return hin(fmt(r[k]));if(k==='member')return hin(r.member||'');return r[k]||''}
+const sample=()=>({name:'محمد أحمد علي',job:'مراسل صحفي',country:'القاهرة - مصر',member:'1001',issue:today(),expiry:plusYear()});
+
+function drawPh(x,W,H,im,hl){const p=L.ph;if(!p||!p.on)return;const bw=p.w*W,bh=p.h*H,bx=p.x*W-bw/2,by=p.y*H-bh/2;
+ x.save();x.beginPath();if(p.s==='circle')x.ellipse(p.x*W,p.y*H,bw/2,bh/2,0,0,7);else x.rect(bx,by,bw,bh);x.clip();
+ if(im){const r=Math.max(bw/im.width,bh/im.height),dw=im.width*r,dh=im.height*r;x.drawImage(im,p.x*W-dw/2,p.y*H-dh/2,dw,dh)}
+ else if(hl){x.fillStyle='#cfd8e3';x.fillRect(bx,by,bw,bh);x.fillStyle='#8fa0b5';x.beginPath();x.arc(p.x*W,by+bh*.38,Math.min(bw,bh)*.18,0,7);x.fill();x.beginPath();x.ellipse(p.x*W,by+bh*1.02,bw*.34,bh*.34,0,0,7);x.fill()}
+ x.restore();
+ if(hl){boxes.photo=[bx,by,bw,bh];if(sel==='photo'&&!L.locked){x.save();x.strokeStyle='#e0245e';x.lineWidth=3;x.setLineDash([10,6]);x.strokeRect(bx,by,bw,bh);x.restore()}}}
+function draw(cv,rec,hl){
+ const W=img.width,H=img.height;cv.width=W;cv.height=H;
+ const x=cv.getContext('2d');x.drawImage(img,0,0);x.direction='rtl';x.textBaseline='middle';
+ if(hl)boxes={};drawPh(x,W,H,rec._im||PI[rec.id],hl);
+ for(const[k]of FK){const f=L.f[k];if(!f.on)continue;const v=val(rec,k);if(!v&&!hl)continue;
+  const t=(f.p?f.p+' ':'')+v;x.font=`${f.b?700:500} ${f.s*H}px Cairo,Tahoma,sans-serif`;x.fillStyle=f.c;x.textAlign=f.a;x.fillText(t,f.x*W,f.y*H);
+  if(hl){const w=x.measureText(t).width,l=f.a==='left'?f.x*W:f.a==='right'?f.x*W-w:f.x*W-w/2;boxes[k]=[l,f.y*H-f.s*H*.65,w,f.s*H*1.3];
+   if(k===sel&&!L.locked){x.save();x.strokeStyle='#e0245e';x.lineWidth=3;x.setLineDash([10,6]);x.strokeRect(...boxes[k]);x.restore()}}}
+}
+const formRec=()=>({name:$('#iName').value.trim(),job:$('#iJob').value.trim(),country:$('#iCountry').value.trim(),member:$('#iMember').value.trim(),issue:$('#iIssue').value,expiry:$('#iExpiry').value});
+function paint(){
+ if(!img){return}
+ draw($('#cv1'),sample(),true);
+ if(imgB){const c=$('#cvB');c.classList.remove('hid');c.width=imgB.width;c.height=imgB.height;c.getContext('2d').drawImage(imgB,0,0)}else $('#cvB').classList.add('hid');
+ $('#rmB').classList.toggle('hid',!imgB);
+ if(!$('#s2').classList.contains('hid'))draw($('#cv2'),{...formRec(),_im:formPhotoImg},false);
+}
+async function fonts(){try{await document.fonts.load('700 40px Cairo');await document.fonts.load('500 40px Cairo')}catch(e){}}
+const ld=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function setImg(cb){img=await ld(tpl);imgB=await ld(tplB);cb&&cb();fonts().then(paint)}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('pcdb',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function idbSet(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('t','readwrite');v==null?t.objectStore('t').delete(k):t.objectStore('t').put(v,k);t.oncomplete=res;t.onerror=rej})}catch(e){toast('تعذر حفظ التصميم في المتصفح')}}
+async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('t').objectStore('t').get(k);q.onsuccess=()=>res(q.result);q.onerror=rej})}catch(e){return null}}
+
+/* tabs */
+function tab(n){['1','2','3'].forEach(i=>{$('#s'+i).classList.toggle('hid',i!==String(n));$('#t'+i).classList.toggle('on',i===String(n))});
+ if(n===2){if(!L.locked||!img){toast('ثبّت التصميم أولاً');return tab(1)}if(!$('#iIssue').value)resetForm();paint()}
+ if(n===3)renderTable();if(n===1)syncDesign()}
+['1','2','3'].forEach(i=>$('#t'+i).onclick=()=>tab(+i));
+
+/* design */
+$('#fl').innerHTML=FK.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')+'<button data-k="photo">📷 صورة الشخص</button>';
+$('#fl').onclick=e=>{const k=e.target.dataset.k;if(k){sel=k;syncDesign();paint()}};
+function syncDesign(){
+ const f=L.f[sel]||L.f.name;$('#fc').classList.toggle('hid',sel==='photo');$('#pc').classList.toggle('hid',sel!=='photo');const P=L.ph;$('#pOn').checked=P.on;$('#pW').value=P.w*100;$('#pH').value=P.h*100;$('#pX').value=P.x*100;$('#pY').value=P.y*100;$('#pS').value=P.s;document.querySelectorAll('#fl button').forEach(b=>b.classList.toggle('on',b.dataset.k===sel));
+ $('#fOn').checked=f.on;$('#fS').value=f.s*100;$('#fX').value=f.x*100;$('#fY').value=f.y*100;$('#fC').value=f.c;$('#fA').value=f.a;$('#fB').checked=f.b;$('#fP').value=f.p;
+ $('#cw').value=L.w;$('#hindi').checked=L.hindi;
+ const lk=L.locked;$('#lock').classList.toggle('hid',lk);$('#unlock').classList.toggle('hid',!lk);
+ $('#file').disabled=lk;$('#fileB').disabled=lk;$('#rmB').disabled=lk;$('#ctl').style.opacity=lk?.5:1;$('#ctl').style.pointerEvents=lk?'none':'auto';
+ $('#lock').disabled=!img;
+ $('#lockNote').textContent=lk?'✅ التصميم مثبّت. تقدر تبدأ إصدار الكارنيهات من التبويب الثاني.':'ارفع تصميم الكارنيه الفاضي، ثم اسحب كل خانة بالماوس أو بإصبعك لمكانها الصحيح، واضبط الخط واللون، وبعدها اضغط «تثبيت التصميم».';
+}
+function bind(id,fn){$(id).oninput=()=>{fn();persist();paint()}}
+bind('#pOn',()=>L.ph.on=$('#pOn').checked);bind('#pW',()=>L.ph.w=$('#pW').value/100);bind('#pH',()=>L.ph.h=$('#pH').value/100);bind('#pX',()=>L.ph.x=$('#pX').value/100);bind('#pY',()=>L.ph.y=$('#pY').value/100);bind('#pS',()=>L.ph.s=$('#pS').value);
+bind('#fOn',()=>L.f[sel].on=$('#fOn').checked);bind('#fS',()=>L.f[sel].s=$('#fS').value/100);bind('#fX',()=>L.f[sel].x=$('#fX').value/100);bind('#fY',()=>L.f[sel].y=$('#fY').value/100);
+bind('#fC',()=>L.f[sel].c=$('#fC').value);bind('#fA',()=>L.f[sel].a=$('#fA').value);
+bind('#fB',()=>L.f[sel].b=$('#fB').checked);bind('#fP',()=>L.f[sel].p=$('#fP').value);
+bind('#cw',()=>L.w=Math.max(30,+$('#cw').value||85.6));bind('#hindi',()=>L.hindi=$('#hindi').checked);
+async function toURL(fl,MAX=2000){const c=document.createElement('canvas'),x=c.getContext('2d');
+ if(fl.type==='application/pdf'||/\.pdf$/i.test(fl.name)){
+  await LPDF();pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.mjs';
+  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await fl.arrayBuffer()),isEvalSupported:false,wasmUrl:'./'}).promise,pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:MAX/Math.max(v0.width,v0.height)});
+  c.width=Math.round(v.width);c.height=Math.round(v.height);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:v}).promise}
+ else{const i=await ld(URL.createObjectURL(fl));if(!i)throw 0;const k=Math.min(1,MAX/Math.max(i.width,i.height));c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height)}
+ return c.toDataURL('image/jpeg',.95)}
+async function pick(e,side){const fl=e.target.files[0];if(!fl)return;try{toast('جاري تحميل التصميم بجودة عالية…');const u=await toURL(fl);
+ if(side==='f')tpl=u;else tplB=u;await idbSet(side,u);
+ await setImg(()=>{if(side==='f'&&img)L.w=img.width>=img.height?85.6:54;L.locked=false;persist();syncDesign()});toast('تم رفع التصميم')}catch(x){toast('تعذر قراءة الملف، جرّب ملف تاني')}e.target.value=''}
+$('#file').onchange=e=>pick(e,'f');$('#fileB').onchange=e=>pick(e,'b');
+$('#rmB').onclick=async()=>{tplB=null;await idbSet('b',null);await setImg(()=>paint())};
+$('#lock').onclick=()=>{if(!img)return toast('ارفع التصميم أولاً');L.locked=true;persist();syncDesign();paint();tab(2)};
+$('#unlock').onclick=()=>{L.locked=false;persist();syncDesign();paint()};
+const cv1=$('#cv1');
+function pt(e){const r=cv1.getBoundingClientRect();return[(e.clientX-r.left)*cv1.width/r.width,(e.clientY-r.top)*cv1.height/r.height]}
+cv1.style.touchAction='none';
+const obj=k=>k==='photo'?L.ph:L.f[k];
+cv1.onpointerdown=e=>{if(L.locked||!img)return;const[px,py]=pt(e);
+ for(const k of ['photo',...FK.map(a=>a[0])].reverse()){const b=boxes[k];if(b&&px>=b[0]&&px<=b[0]+b[2]&&py>=b[1]&&py<=b[1]+b[3]){sel=k;const o=obj(k);drag={dx:px-o.x*img.width,dy:py-o.y*img.height};cv1.setPointerCapture(e.pointerId);syncDesign();paint();return}}};
+cv1.onpointermove=e=>{if(!drag)return;const[px,py]=pt(e),f=obj(sel);f.x=Math.min(1,Math.max(0,(px-drag.dx)/img.width));f.y=Math.min(1,Math.max(0,(py-drag.dy)/img.height));const q=sel==='photo'?'p':'f';$('#'+q+'X').value=f.x*100;$('#'+q+'Y').value=f.y*100;paint()};
+cv1.onpointerup=()=>{if(drag){drag=null;persist()}};
+
+/* issue */
+function nextMember(){const n=R.map(r=>parseInt(r.member,10)).filter(Number.isFinite);return n.length?String(Math.max(...n)+1):'1001'}
+function resetForm(){editId=null;formPhoto=null;formPhotoImg=null;$('#rmPh').classList.add('hid');['iName','iJob','iCountry'].forEach(i=>$('#'+i).value='');$('#iMember').value=nextMember();$('#iIssue').value=today();$('#iExpiry').value=plusYear();$('#editNote').textContent='';paint()}
+$('#clr').onclick=resetForm;
+$('#iPhoto').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{toast('جاري تحميل الصورة…');formPhoto=await toURL(fl,900);formPhotoImg=await ld(formPhoto);$('#rmPh').classList.remove('hid');paint();toast('تم رفع الصورة')}catch(x){toast('تعذر قراءة الصورة')}e.target.value=''};
+$('#rmPh').onclick=()=>{formPhoto=null;formPhotoImg=null;$('#rmPh').classList.add('hid');paint()};
+['iName','iJob','iCountry','iMember','iIssue','iExpiry'].forEach(i=>$('#'+i).oninput=paint);
+function saveRec(){const r=formRec();if(!r.name)return toast('اكتب الاسم'),null;
+ if(R.some(x=>x.member&&x.member===r.member&&x.id!==editId))return toast('رقم العضوية مستخدم قبل كدة'),null;
+ if(editId){const i=R.findIndex(x=>x.id===editId);R[i]={...R[i],...r}}else{r.id=Date.now()+Math.random();R.push(r)}
+ const out=editId?R.find(x=>x.id===editId):r;out.ph=!!formPhoto;if(formPhoto){PI[out.id]=formPhotoImg;idbSet('p'+out.id,formPhoto)}else{delete PI[out.id];idbSet('p'+out.id,null)}persist();return out}
+$('#save').onclick=()=>{if(saveRec()){toast('تم حفظ الكارنيه');resetForm()}};
+$('#savePdf').onclick=async()=>{const r=saveRec();if(!r)return;let data;try{data=await mkPdf([r],true)}catch(e){return bar('تم حفظ الكارنيه لكن حصل خطأ في تجهيز الـPDF: '+(e&&e.message||e),false)}
+ await dl(`card-${r.member||'new'}.pdf`,data);resetForm()};
+
+/* records */
+function filtered(){const q=$('#q').value.trim().toLowerCase();return R.filter(r=>!q||(r.name+' '+r.member+' '+r.job+' '+r.country).toLowerCase().includes(q))}
+function renderTable(){const l=filtered();$('#cnt').textContent=`عدد الكارنيهات: ${R.length}`+(l.length!==R.length?` (المعروض ${l.length})`:'');
+ $('#tb').innerHTML=l.map((r,i)=>`<tr><td><input type="checkbox" class="ck" data-id="${r.id}"></td><td>${i+1}</td><td>${r.ph?'📷 ':''}${esc(r.name)}</td><td>${esc(r.job)}</td><td>${esc(r.country)}</td><td>${esc(r.member)}</td><td>${esc(fmt(r.issue))}</td><td>${esc(fmt(r.expiry))}</td><td style="white-space:nowrap"><button data-e="${r.id}">تعديل</button> <button class="d" data-d="${r.id}">حذف</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">مفيش كارنيهات لسه.</td></tr>';$('#all').checked=false}
+$('#q').oninput=renderTable;
+$('#all').onchange=()=>document.querySelectorAll('.ck').forEach(c=>c.checked=$('#all').checked);
+$('#tb').onclick=e=>{const d=e.target.dataset;
+ if(d.d&&confirm('حذف الكارنيه ده من السجل؟')){R=R.filter(r=>String(r.id)!==d.d);idbSet('p'+d.d,null);delete PI[d.d];persist();renderTable()}
+ if(d.e){const r=R.find(x=>String(x.id)===d.e);if(!r)return;tab(2);editId=r.id;$('#iName').value=r.name;$('#iJob').value=r.job;$('#iCountry').value=r.country;$('#iMember').value=r.member;$('#iIssue').value=r.issue;$('#iExpiry').value=r.expiry;$('#editNote').textContent='وضع التعديل: الحفظ هيحدّث نفس الكارنيه.';formPhoto=null;formPhotoImg=PI[r.id]||null;$('#rmPh').classList.toggle('hid',!formPhotoImg);idbGet('p'+r.id).then(u=>{formPhoto=u||null});paint()}};
+const ids=()=>[...document.querySelectorAll('.ck:checked')].map(c=>c.dataset.id);
+
+/* PDF + Excel */
+function anchorSave(name,data){const t=/\.pdf$/.test(name)?'application/pdf':/\.xlsx$/.test(name)?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/json';
+ const b=data instanceof Blob?data:new Blob([data],{type:t}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+let lastFile=null;
+function bar(m,retry){$('#dlmsg').textContent=m;$('#dlretry').classList.toggle('hid',!retry);$('#dlbar').classList.remove('hid');window.scrollTo({top:0,behavior:'smooth'})}
+$('#dlx').onclick=()=>$('#dlbar').classList.add('hid');
+$('#dlretry').onclick=async()=>{if(!lastFile)return;if(lastFile.manage){try{const pm=await window.claude.use('permissions');await pm.manage()}catch(e){}}dl(lastFile.name,lastFile.data)};
+async function dl(name,data){lastFile={name,data};let c=null,st='غير معروف',pm=null;
+ try{pm=window.claude?await window.claude.use('permissions'):null;if(pm){st=await pm.state('downloads');if(st==='prompt'){const r=await pm.request(['downloads']);st=r.downloads||st}}}catch(e){}
+ if(st==='denied'){lastFile.manage=true;return bar('إذن التحميل مرفوض لهذه الصفحة. اضغط «حفظ الملف» لفتح لوحة الأذونات وفعّل التحميل ثم أعد المحاولة.',true)}
+ try{c=window.claude?await window.claude.use('downloads'):null}catch(e){}
+ if(!c){if(window.top===window){anchorSave(name,data);toast('جاري تحميل الملف…');return}
+  return bar('التحميل غير متاح داخل claude.ai في طريقة العرض دي (حالة الإذن: '+st+'). استخدم نسخة الملف المستقلة (تتفتح مباشرة في المتصفح أو على موقعك) وهتحمّل عادي.',false)}
+ try{await c.save({filename:name,data});$('#dlbar').classList.add('hid');toast('تم حفظ '+name)}
+ catch(e){if(e&&e.code==='declined')return bar('لم يتم الحفظ لأنك رفضت أو انتهى وقت رسالة التأكيد. اضغط «حفظ الملف» ووافق.',true);
+  bar('تعذر حفظ الملف ('+((e&&(e.code||e.message))||'خطأ')+'). اضغط «حفظ الملف» لإعادة المحاولة.',true)}}
+async function mkPdfCard(list,withBack){await LJ('jspdf.umd.min.js');const{jsPDF}=window.jspdf,w=L.w,h=w*img.height/img.width,o=w>=h?'l':'p',d=new jsPDF({unit:'mm',format:[w,h],orientation:o}),cv=document.createElement('canvas');
+ let back=null;if(imgB&&withBack){const c=document.createElement('canvas');c.width=imgB.width;c.height=imgB.height;c.getContext('2d').drawImage(imgB,0,0);back=c.toDataURL('image/jpeg',.95)}
+ list.forEach((r,i)=>{if(i)d.addPage([w,h],o);draw(cv,r,false);d.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,w,h);if(back){d.addPage([w,h],o);d.addImage(back,'JPEG',0,0,w,h,'back')}});
+ return d.output('arraybuffer')}
+async function mkPdf(list,withBack=true){await fonts();await LJ('jspdf.umd.min.js');if($('#pm').value==='card')return mkPdfCard(list,withBack);const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'});
+ const w=L.w,h=w*img.height/img.width,m=8,g=3,cols=Math.max(1,Math.floor((210-2*m+g)/(w+g))),rows=Math.max(1,Math.floor((297-2*m+g)/(h+g))),per=cols*rows,ox=(210-(cols*w+(cols-1)*g))/2,cv=document.createElement('canvas');
+ let back=null;if(imgB&&withBack){const c=document.createElement('canvas');c.width=imgB.width;c.height=imgB.height;c.getContext('2d').drawImage(imgB,0,0);back=c.toDataURL('image/jpeg',.95)}
+ const box=(x,y)=>{d.setDrawColor(190);d.setLineWidth(.1);d.rect(x,y,w,h)};
+ for(let s=0;s<list.length;s+=per){const ch=list.slice(s,s+per);if(s)d.addPage();
+  ch.forEach((r,p)=>{draw(cv,r,false);const x=ox+(p%cols)*(w+g),y=m+Math.floor(p/cols)*(h+g);d.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',x,y,w,h);box(x,y)});
+  if(back){d.addPage();ch.forEach((r,p)=>{const x=ox+(cols-1-p%cols)*(w+g),y=m+Math.floor(p/cols)*(h+g);d.addImage(back,'JPEG',x,y,w,h,'back');box(x,y)})}}
+ return d.output('arraybuffer')}
+async function pdf(list){if(!list.length)return toast('اختار كارنيهات الأول');if(!img)return toast('ثبّت التصميم أولاً');
+ toast('جاري تجهيز PDF…');let data;try{data=await mkPdf(list,$('#wb').checked)}catch(e){return bar('حصل خطأ أثناء تجهيز الـPDF: '+(e&&e.message||e),false)}
+ await dl('press-cards.pdf',data)}
+$('#pdfSel').onclick=()=>{const s=ids();pdf(R.filter(r=>s.includes(String(r.id))))};
+$('#pdfAll').onclick=()=>pdf(filtered());
+const HD=['م','الاسم','الوظيفة','البلد','رقم العضوية','تاريخ الإصدار','تاريخ الانتهاء'];
+$('#xl').onclick=async()=>{if(!R.length)return toast('مفيش بيانات للتصدير');
+ await LJ('xlsx.full.min.js');
+ const rows=[HD,...R.map((r,i)=>[i+1,r.name,r.job,r.country,r.member,r.issue,r.expiry])],ws=XLSX.utils.aoa_to_sheet(rows);
+ ws['!cols']=[{wch:5},{wch:26},{wch:20},{wch:18},{wch:14},{wch:14},{wch:14}];ws['!views']=[{RTL:true}];
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'الكارنيهات');
+ await dl(`press-cards-${today()}.xlsx`,XLSX.write(wb,{bookType:'xlsx',type:'array'}))};
+$('#xin').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const fr=new FileReader();
+ fr.onload=async()=>{try{await LJ('xlsx.full.min.js');const wb=XLSX.read(fr.result,{type:'array',cellDates:true}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  const dt=v=>v instanceof Date?new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10):String(v||'').trim();let n=0;
+  rows.slice(1).forEach(c=>{const r={id:Date.now()+Math.random(),name:String(c[1]||'').trim(),job:String(c[2]||'').trim(),country:String(c[3]||'').trim(),member:String(c[4]||'').trim(),issue:dt(c[5]),expiry:dt(c[6])};
+   if(r.name&&!R.some(x=>x.member&&x.member===r.member)){R.push(r);n++}});persist();renderTable();toast(`تم استيراد ${n} كارنيه`)}catch(x){toast('الملف مش مقروء')}e.target.value=''};fr.readAsDataURL(fl)};
+$('#bk').onclick=async()=>{toast('جاري تجهيز النسخة…');const ph={};for(const r of R)if(r.ph){const u=await idbGet('p'+r.id);if(u)ph[r.id]=u}
+ await dl(`press-cards-backup-${today()}.json`,JSON.stringify({v:1,L,R,tpl,tplB,ph}))};
+$('#bin').onchange=e=>{const fl=e.target.files[0];if(!fl)return;const fr=new FileReader();fr.onload=async()=>{try{const d=JSON.parse(fr.result);if(!d.R||!d.L)throw 0;if(!confirm('هيتم استبدال البيانات الحالية بالنسخة دي. متأكد؟'))return;
+ const D=defL();L={...D,...d.L,f:{...D.f,...d.L.f}};R=d.R;tpl=d.tpl||null;tplB=d.tplB||null;await idbSet('f',tpl);await idbSet('b',tplB);PI={};const ph=d.ph||{};
+ for(const id in ph)await idbSet('p'+id,ph[id]);for(const r of R)if(r.ph&&ph[r.id])PI[r.id]=await ld(ph[r.id]);
+ persist();await setImg(()=>{syncDesign();renderTable()});toast('تم استعادة النسخة')}catch(x){toast('ملف النسخة غير صالح')}};fr.readAsText(fl);e.target.value=''};
+/* init */
+syncDesign();
+(async()=>{const f=await idbGet('f'),b=await idbGet('b');if(f)tpl=f;else if(tpl)await idbSet('f',tpl);try{localStorage.removeItem('pc_t')}catch(e){}tplB=b||null;for(const r of R)if(r.ph){const u=await idbGet('p'+r.id);if(u)PI[r.id]=await ld(u)}if(tpl)await setImg(()=>{syncDesign();if(L.locked)tab(2)})})();
+</script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage('warm')},4000)}).catch(function(){})});try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}</script><noscript><div style="padding:20px;font:16px sans-serif;text-align:center">لازم تفعّل JavaScript وتفتح الرابط من Safari</div></noscript></body>
+</html>
